@@ -9,9 +9,10 @@
 <body>
 
   <div class="header">
-    <div class="logo">🎢</div>
-    <h1>USJメモ</h1>
-    <p>みんなで楽しく、あとで割り勘</p>
+    <button class="gear-btn" data-view="settings" aria-label="設定">⚙️</button>
+    <div class="logo" id="appLogo">🎢</div>
+    <h1 id="appTitle">USJメモ</h1>
+    <p id="appTagline">みんなで楽しく、あとで割り勘</p>
   </div>
 
   <!-- ===== ホーム ===== -->
@@ -28,7 +29,7 @@
       <span class="menu-icon genre-food">📅</span>
       <span class="menu-text">
         <strong>スケジュール</strong>
-        <small>ショーやアトラクションの計画</small>
+        <small>みんなの予定を見る・追加する</small>
       </span>
     </button>
 
@@ -46,22 +47,11 @@
     <button class="back-btn" data-view="home">← ホームへ</button>
 
     <div class="card">
-      <h2>パークの予定</h2>
-      <input id="planTime" type="time">
-      <input id="planTitle" placeholder="予定（例：ミニオン・ライド）">
-      <input id="planMemo" placeholder="メモ（例：整理券を取る）">
-
-      <p class="label">種類</p>
-      <select id="planKind">
-        <option value="ride">🎢 アトラクション</option>
-        <option value="show">🎭 ショー</option>
-        <option value="meal">🍴 ごはん</option>
-        <option value="other">✨ その他</option>
-      </select>
-
-      <button id="addPlanBtn" class="primary">予定を追加</button>
+      <h2>スケジュール</h2>
       <ul id="planList"></ul>
     </div>
+
+    <button id="openPlanBtn" class="fab" aria-label="予定を追加">＋</button>
   </section>
 
   <!-- ===== 割り勘 ===== -->
@@ -77,7 +67,7 @@
 
     <div class="card">
       <h2>支出を記録</h2>
-      <input id="title" placeholder="何に使った？（例：ポテト）">
+      <input id="title" placeholder="何に使った？（例：ランチ）">
       <input id="amount" type="number" placeholder="金額">
 
       <p class="label">ジャンル</p>
@@ -103,6 +93,43 @@
       <ul id="result"></ul>
     </div>
   </section>
+
+  <!-- ===== 設定 ===== -->
+  <section id="view-settings" class="view hidden">
+    <button class="back-btn" data-view="home">← ホームへ</button>
+
+    <div class="card">
+      <h2>設定</h2>
+
+      <p class="label">アプリの名前（旅の名前など）</p>
+      <input id="settingTitle" placeholder="例：沖縄旅行 / USJメモ">
+
+      <p class="label">モード</p>
+      <select id="settingMode"></select>
+
+      <button id="saveSettingsBtn" class="primary">保存</button>
+      <p class="hint">モードを変えると、予定の種類と支出のジャンルの選択肢が切り替わります。入力済みのデータは消えません。</p>
+    </div>
+  </section>
+
+  <!-- ===== 予定を追加するシート（＋を押すと下から出る） ===== -->
+  <div id="planSheet" class="sheet hidden">
+    <div class="sheet-body">
+      <div class="sheet-head">
+        <h2>予定を追加</h2>
+        <button id="closePlanBtn" class="close-btn">✕</button>
+      </div>
+
+      <input id="planTime" type="time">
+      <input id="planTitle" placeholder="予定（例：ランチ）">
+      <input id="planMemo" placeholder="メモ（例：整理券を取る）">
+
+      <p class="label">種類</p>
+      <select id="planKind"></select>
+
+      <button id="addPlanBtn" class="primary">予定を追加</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -2,25 +2,109 @@
 const members = JSON.parse(localStorage.getItem("members") || "[]");
 const expenses = JSON.parse(localStorage.getItem("expenses") || "[]");
 const plans = JSON.parse(localStorage.getItem("plans") || "[]");
-
-// ジャンルの一覧
-const GENRES = [
-  { id: "food", label: "🍔 食べ物" },
-  { id: "drink", label: "🥤 飲み物" },
-  { id: "souvenir", label: "🎁 お土産" },
-  { id: "ticket", label: "🎟️ チケット" },
-  { id: "transport", label: "🚃 交通" },
-   { id: "other", label: "✨ その他" },
-];
-let selectedGenre = "food"; // いま選ばれているジャンル
+const settings = JSON.parse(localStorage.getItem("settings") || "null") || {
+  title: "USJメモ",
+  mode: "themepark",
+};
 
 function save() {
   localStorage.setItem("members", JSON.stringify(members));
   localStorage.setItem("expenses", JSON.stringify(expenses));
   localStorage.setItem("plans", JSON.stringify(plans));
+  localStorage.setItem("settings", JSON.stringify(settings));
 }
 
+// ===== モード =====
+// ここを書き換えると、予定の種類やジャンルを自由に変えられる。
+// モードを足したいときは、同じ形でもう1つ書き足す。
+const MODES = {
+  themepark: {
+    label: "テーマパーク",
+    icon: "🎢",
+    tagline: "みんなで楽しく、あとで割り勘",
+    genres: [
+      { id: "food", label: "🍔 食べ物", color: "#ffd98a" },
+      { id: "drink", label: "🥤 飲み物", color: "#b9d8f0" },
+      { id: "souvenir", label: "🎁 お土産", color: "#f9b4b4" },
+      { id: "ticket", label: "🎟️ チケット", color: "#d9c6ec" },
+      { id: "transport", label: "🚃 交通", color: "#a9d6c8" },
+      { id: "other", label: "✨ その他", color: "#eadfd2" },
+    ],
+    kinds: [
+      { id: "ride", label: "🎢 アトラクション" },
+      { id: "show", label: "🎭 ショー" },
+      { id: "meal", label: "🍴 ごはん" },
+      { id: "other", label: "✨ その他" },
+    ],
+  },
+  trip: {
+    label: "旅行",
+    icon: "✈️",
+    tagline: "旅の予定と、あとで割り勘",
+    genres: [
+      { id: "meal", label: "🍽️ 食事", color: "#ffd98a" },
+      { id: "cafe", label: "☕ カフェ", color: "#b9d8f0" },
+      { id: "stay", label: "🏨 宿泊", color: "#d9c6ec" },
+      { id: "transport", label: "🚃 交通", color: "#a9d6c8" },
+      { id: "sight", label: "📸 観光・入場料", color: "#ffc9a0" },
+      { id: "souvenir", label: "🎁 お土産", color: "#f9b4b4" },
+      { id: "other", label: "✨ その他", color: "#eadfd2" },
+    ],
+    kinds: [
+      { id: "move", label: "🚃 移動" },
+      { id: "sight", label: "📸 観光" },
+      { id: "meal", label: "🍴 ごはん" },
+      { id: "stay", label: "🏨 宿泊" },
+      { id: "other", label: "✨ その他" },
+    ],
+  },
+};
+
+// いまのモードを返す
+function currentMode() {
+  return MODES[settings.mode] || MODES.themepark;
+}
+
+// 全モードの項目を1つにまとめる（モードを切り替えても、昔のデータが正しく表示されるように）
+function allItems(key) {
+  const out = [];
+  for (const name in MODES) {
+    for (const item of MODES[name][key]) {
+      out.push(item);
+    }
+  }
+  return out;
+}
+const ALL_GENRES = allItems("genres");
+const ALL_KINDS = allItems("kinds");
+
+function genreLabel(id) {
+  const found = ALL_GENRES.find(function (g) { return g.id === id; });
+  return found ? found.label : "✨ その他";
+}
+
+function genreColor(id) {
+  const found = ALL_GENRES.find(function (g) { return g.id === id; });
+  return found ? found.color : "#eadfd2";
+}
+
+function kindLabel(id) {
+  const found = ALL_KINDS.find(function (k) { return k.id === id; });
+  return found ? found.label : "✨ その他";
+}
+
+// "🍔 食べ物" から "🍔" だけを取り出す
+function emojiOf(label) {
+  return label.split(" ")[0];
+}
+
+let selectedGenre = currentMode().genres[0].id;
+
 // ===== HTMLの部品 =====
+const appLogo = document.getElementById("appLogo");
+const appTitle = document.getElementById("appTitle");
+const appTagline = document.getElementById("appTagline");
+
 const memberNameInput = document.getElementById("memberName");
 const addMemberBtn = document.getElementById("addMemberBtn");
 const memberList = document.getElementById("memberList");
@@ -34,15 +118,70 @@ const list = document.getElementById("list");
 const calcBtn = document.getElementById("calcBtn");
 const result = document.getElementById("result");
 
-// ===== ジャンルのボタンを描く =====
+const planTimeInput = document.getElementById("planTime");
+const planTitleInput = document.getElementById("planTitle");
+const planMemoInput = document.getElementById("planMemo");
+const planKindSelect = document.getElementById("planKind");
+const addPlanBtn = document.getElementById("addPlanBtn");
+const planList = document.getElementById("planList");
+const planSheet = document.getElementById("planSheet");
+const openPlanBtn = document.getElementById("openPlanBtn");
+const closePlanBtn = document.getElementById("closePlanBtn");
+
+const views = document.querySelectorAll(".view");
+const nowTimeEl = document.getElementById("nowTime");
+const nextPlanEl = document.getElementById("nextPlan");
+
+const settingTitleInput = document.getElementById("settingTitle");
+const settingModeSelect = document.getElementById("settingMode");
+const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+
+// ===== ヘッダー・設定 =====
+function renderHeader() {
+  const mode = currentMode();
+  appLogo.textContent = mode.icon;
+  appTitle.textContent = settings.title;
+  appTagline.textContent = mode.tagline;
+  document.title = settings.title;
+}
+
+function renderSettings() {
+  settingTitleInput.value = settings.title;
+  settingModeSelect.innerHTML = "";
+  for (const key in MODES) {
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = MODES[key].icon + " " + MODES[key].label;
+    settingModeSelect.appendChild(option);
+  }
+  settingModeSelect.value = settings.mode;
+}
+
+saveSettingsBtn.addEventListener("click", function () {
+  const title = settingTitleInput.value.trim();
+  settings.title = title === "" ? "おでかけメモ" : title;
+  settings.mode = settingModeSelect.value;
+  save();
+  renderAll();
+  alert("保存しました");
+  showView("home");
+});
+
+// ===== ジャンルのボタン =====
 function renderGenres() {
+  const genres = currentMode().genres;
+  // 選んでいたジャンルが今のモードになければ、先頭に戻す
+  const exists = genres.some(function (g) { return g.id === selectedGenre; });
+  if (!exists) selectedGenre = genres[0].id;
+
   genresDiv.innerHTML = "";
-  for (const g of GENRES) {
+  for (const g of genres) {
     const btn = document.createElement("button");
     btn.textContent = g.label;
-    btn.className = "pill genre-" + g.id; // 色のクラスをつける
+    btn.className = "pill";
+    btn.style.background = g.color;
     if (g.id === selectedGenre) {
-      btn.classList.add("selected");       // 選ばれているものは枠線が付く
+      btn.classList.add("selected");
     }
     btn.addEventListener("click", function () {
       selectedGenre = g.id;
@@ -52,15 +191,19 @@ function renderGenres() {
   }
 }
 
-// ジャンルIDから表示名を探す
-function genreLabel(id) {
-  const found = GENRES.find(function (g) { return g.id === id; });
-  return found ? found.label : "その他";
+// ===== 予定の種類（プルダウン） =====
+function renderPlanKinds() {
+  planKindSelect.innerHTML = "";
+  for (const k of currentMode().kinds) {
+    const option = document.createElement("option");
+    option.value = k.id;
+    option.textContent = k.label;
+    planKindSelect.appendChild(option);
+  }
 }
 
 // ===== メンバー関連の描画 =====
 function renderMembers() {
-  // メンバー一覧（削除ボタン付き）
   memberList.innerHTML = "";
   members.forEach(function (name, index) {
     const li = document.createElement("li");
@@ -75,7 +218,6 @@ function renderMembers() {
     memberList.appendChild(li);
   });
 
-  // 払った人の選択肢
   payerSelect.innerHTML = "";
   for (const name of members) {
     const option = document.createElement("option");
@@ -84,7 +226,6 @@ function renderMembers() {
     payerSelect.appendChild(option);
   }
 
-  // 誰の分？のチェックボックス
   targetsDiv.innerHTML = "";
   for (const name of members) {
     const label = document.createElement("label");
@@ -98,19 +239,18 @@ function renderMembers() {
   }
 }
 
-// ===== 支出一覧の描画（削除ボタン付き） =====
+// ===== 支出一覧の描画 =====
 function renderExpenses() {
   list.innerHTML = "";
   expenses.forEach(function (e, index) {
     const li = document.createElement("li");
     li.className = "expense";
 
-    // 左のアイコン（ジャンルの絵文字）
     const icon = document.createElement("div");
-    icon.className = "icon genre-" + (e.genre || "other");
-    icon.textContent = genreLabel(e.genre).split(" ")[0];
+    icon.className = "icon";
+    icon.style.background = genreColor(e.genre);
+    icon.textContent = emojiOf(genreLabel(e.genre));
 
-    // 真ん中（タイトルと説明）
     const body = document.createElement("div");
     body.className = "expense-body";
     const title = document.createElement("div");
@@ -122,12 +262,10 @@ function renderExpenses() {
     body.appendChild(title);
     body.appendChild(sub);
 
-    // 右の金額
     const amount = document.createElement("div");
     amount.className = "expense-amount";
     amount.textContent = e.amount + "円";
 
-    // 削除ボタン
     const delBtn = document.createElement("button");
     delBtn.textContent = "削除";
     delBtn.addEventListener("click", function () {
@@ -145,14 +283,13 @@ function renderExpenses() {
 // ===== 削除 =====
 function deleteExpense(index) {
   if (!confirm("この支出を削除しますか？")) return;
-  expenses.splice(index, 1); // index番目から1個消す
+  expenses.splice(index, 1);
   save();
   renderExpenses();
 }
 
 function deleteMember(index) {
   const name = members[index];
-  // その人が関わる支出が残っていると計算が壊れるので止める
   const used = expenses.some(function (e) {
     return e.payer === name || e.targets.includes(name);
   });
@@ -268,31 +405,43 @@ function calculate() {
 
 calcBtn.addEventListener("click", calculate);
 
-// ===== パークの予定 =====
-const PLAN_ICONS = {
-  ride: "🎢",
-  show: "🎭",
-  meal: "🍴",
-  other: "✨",
-};
-
-const planTimeInput = document.getElementById("planTime");
-const planTitleInput = document.getElementById("planTitle");
-const planMemoInput = document.getElementById("planMemo");
-const planKindSelect = document.getElementById("planKind");
-const addPlanBtn = document.getElementById("addPlanBtn");
-const planList = document.getElementById("planList");
-
+// ===== スケジュール =====
 function renderPlans() {
-  // 時間順に並べる（"09:30" のような文字列は、そのまま比べると時間順になる）
   plans.sort(function (a, b) {
     return a.time.localeCompare(b.time);
   });
 
+  // 「次の予定」（終わっていなくて、いま以降で一番早いもの）が何番目か探す
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const nextIndex = plans.findIndex(function (p) {
+    return !p.done && toMinutes(p.time) >= nowMin;
+  });
+
   planList.innerHTML = "";
+
+  if (plans.length === 0) {
+    const li = document.createElement("li");
+    li.className = "next-empty";
+    li.textContent = "まだ予定がありません。右下の＋から追加しよう！";
+    planList.appendChild(li);
+    return;
+  }
+
   plans.forEach(function (p, index) {
     const li = document.createElement("li");
-    li.className = "plan";
+    li.className =
+      "plan" + (p.done ? " done" : "") + (index === nextIndex ? " next" : "");
+
+    const check = document.createElement("button");
+    check.className = "check-btn" + (p.done ? " checked" : "");
+    check.textContent = p.done ? "✓" : "";
+    check.addEventListener("click", function () {
+      p.done = !p.done;
+      save();
+      renderPlans();
+      renderHome();
+    });
 
     const time = document.createElement("div");
     time.className = "plan-time";
@@ -302,7 +451,7 @@ function renderPlans() {
     body.className = "plan-body";
     const title = document.createElement("div");
     title.className = "plan-title";
-    title.textContent = (PLAN_ICONS[p.kind] || "✨") + " " + p.title;
+    title.textContent = emojiOf(kindLabel(p.kind)) + " " + p.title;
     body.appendChild(title);
     if (p.memo !== "") {
       const memo = document.createElement("div");
@@ -318,14 +467,33 @@ function renderPlans() {
       plans.splice(index, 1);
       save();
       renderPlans();
+      renderHome();
     });
 
+    li.appendChild(check);
     li.appendChild(time);
     li.appendChild(body);
     li.appendChild(delBtn);
     planList.appendChild(li);
   });
 }
+
+// 入力シートを開く・閉じる
+function openPlanSheet() {
+  planSheet.classList.remove("hidden");
+}
+
+function closePlanSheet() {
+  planSheet.classList.add("hidden");
+}
+
+openPlanBtn.addEventListener("click", openPlanSheet);
+closePlanBtn.addEventListener("click", closePlanSheet);
+
+// 暗い部分（シートの外）を押しても閉じる
+planSheet.addEventListener("click", function (e) {
+  if (e.target === planSheet) closePlanSheet();
+});
 
 addPlanBtn.addEventListener("click", function () {
   const time = planTimeInput.value;
@@ -341,29 +509,28 @@ addPlanBtn.addEventListener("click", function () {
     title: title,
     memo: planMemoInput.value.trim(),
     kind: planKindSelect.value,
+    done: false,
   });
   save();
 
+  planTimeInput.value = "";
   planTitleInput.value = "";
   planMemoInput.value = "";
+  closePlanSheet();
   renderPlans();
+  renderHome();
 });
 
 // ===== 画面の切り替え・ホーム =====
-const views = document.querySelectorAll(".view");
-const nowTimeEl = document.getElementById("nowTime");
-const nextPlanEl = document.getElementById("nextPlan");
-
-// 指定した画面だけ表示する
 function showView(name) {
   views.forEach(function (v) {
     v.classList.toggle("hidden", v.id !== "view-" + name);
   });
   if (name === "home") renderHome();
+  if (name === "settings") renderSettings();
   window.scrollTo(0, 0);
 }
 
-// data-view が付いたボタンを全部、画面切り替えボタンにする
 document.querySelectorAll("[data-view]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     showView(btn.dataset.view);
@@ -403,12 +570,11 @@ function renderHome() {
     String(now.getHours()).padStart(2, "0") + ":" +
     String(now.getMinutes()).padStart(2, "0");
 
-  // 時間順に並べたコピーから、これから先の予定だけを取り出す
   const sorted = plans.slice().sort(function (a, b) {
     return a.time.localeCompare(b.time);
   });
   const upcoming = sorted.filter(function (p) {
-    return toMinutes(p.time) >= nowMin;
+    return !p.done && toMinutes(p.time) >= nowMin;
   });
 
   nextPlanEl.innerHTML = "";
@@ -434,7 +600,7 @@ function renderHome() {
   addText(
     nextPlanEl,
     "next-title",
-    next.time + "　" + (PLAN_ICONS[next.kind] || "✨") + " " + next.title
+    next.time + "　" + emojiOf(kindLabel(next.kind)) + " " + next.title
   );
   if (next.memo !== "") {
     addText(nextPlanEl, "next-memo", next.memo);
@@ -445,10 +611,22 @@ function renderHome() {
   }
 }
 
-// ===== 起動時に画面を描く =====
-renderGenres();
-renderMembers();
-renderExpenses();
-renderPlans();
-showView("home");               // 最初はホームを表示
-setInterval(renderHome, 30000); // 30秒ごとに「次の予定」を更新
+// ===== 全部まとめて描き直す =====
+function renderAll() {
+  renderHeader();
+  renderGenres();
+  renderPlanKinds();
+  renderMembers();
+  renderExpenses();
+  renderPlans();
+  renderHome();
+}
+
+// ===== 起動時 =====
+renderSettings();
+renderAll();
+showView("home");
+setInterval(function () {
+  renderHome();
+  renderPlans();
+}, 30000);
