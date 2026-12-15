@@ -9,14 +9,33 @@
 <body>
 
   <div class="header">
-    <button class="gear-btn" data-view="settings" aria-label="設定">⚙️</button>
+    <button id="gearBtn" class="gear-btn hidden" data-view="settings" aria-label="設定">⚙️</button>
     <div class="logo" id="appLogo">🎢</div>
     <h1 id="appTitle">USJメモ</h1>
     <p id="appTagline">みんなで楽しく、あとで割り勘</p>
   </div>
 
+  <!-- ===== はじめに（グループを作る・参加する） ===== -->
+  <section id="view-start" class="view hidden">
+    <div class="card">
+      <h2>新しいグループを作る</h2>
+      <p class="lead">旅行やお出かけごとに、グループを作ります。</p>
+      <input id="newGroupTitle" placeholder="名前（例：USJ 12/20、沖縄旅行）">
+      <p class="label">モード</p>
+      <select id="newGroupMode"></select>
+      <button id="createGroupBtn" class="primary">グループを作る</button>
+    </div>
+
+    <div class="card">
+      <h2>コードで参加する</h2>
+      <p class="lead">友達から送られたコードを入れてください。</p>
+      <input id="joinCode" placeholder="招待コード（例：K7M2QX9P）" autocapitalize="characters" autocomplete="off">
+      <button id="joinGroupBtn" class="primary">参加する</button>
+    </div>
+  </section>
+
   <!-- ===== ホーム ===== -->
-  <section id="view-home" class="view">
+  <section id="view-home" class="view hidden">
     <div class="card">
       <div class="next-head">
         <h2>次の予定</h2>
@@ -110,9 +129,18 @@
       <button id="saveSettingsBtn" class="primary">保存</button>
       <p class="hint">モードを変えると、予定の種類と支出のジャンルの選択肢が切り替わります。入力済みのデータは消えません。</p>
     </div>
+
+    <div class="card">
+      <h2>招待コード</h2>
+      <div id="groupCodeText" class="code-text"></div>
+      <button id="copyLinkBtn" class="primary">招待リンクをコピー</button>
+      <button id="copyCodeBtn" class="soft-btn">コードだけコピー</button>
+      <p class="hint">リンクをLINEなどで友達に送ると、開くだけで同じグループに入れます。コードを知っている人は誰でも見られるので、身内だけに送ってください。</p>
+      <button id="leaveGroupBtn" class="danger-btn">このグループから出る</button>
+    </div>
   </section>
 
-  <!-- ===== 予定を追加するシート（＋を押すと下から出る） ===== -->
+  <!-- ===== 予定を追加するシート ===== -->
   <div id="planSheet" class="sheet hidden">
     <div class="sheet-body">
       <div class="sheet-head">
@@ -131,6 +159,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

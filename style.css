@@ -494,3 +494,36 @@ input[type="time"] {
   color: #8a7a70;
   margin-top: 12px;
 }
+
+/* ===== グループ画面 ===== */
+.lead {
+  font-size: 14px;
+  color: #8a7a70;
+  margin: 0 0 12px;
+}
+
+.code-text {
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-align: center;
+  color: var(--teal);
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.soft-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+}
+
+.danger-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: #ffe0dc;
+  color: #c0392b;
+}
