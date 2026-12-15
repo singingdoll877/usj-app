@@ -1,0 +1,373 @@
+/* ===== 色の設定（ここを変えると全体の色が変わる） ===== */
+:root {
+  --bg: #ffe3c8;        /* ピーチ色の背景 */
+  --card: #fff6ea;      /* クリーム色のカード */
+  --orange: #f2891f;    /* メインのオレンジ */
+  --teal: #2f7f78;      /* 濃いグリーン */
+  --text: #3a2e2a;
+  --pink: #f9b4b4;
+  --yellow: #ffd98a;
+  --mint: #a9d6c8;
+  --sky: #b9d8f0;
+  --lilac: #d9c6ec;
+}
+
+/* ===== 全体 ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 16px;
+  max-width: 480px;
+  font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ===== ヘッダー ===== */
+.header {
+  text-align: center;
+  padding: 16px 0 8px;
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  font-size: 30px;
+  line-height: 56px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--orange);
+}
+
+.header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--teal);
+}
+
+/* ===== カード ===== */
+.card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(242, 137, 31, 0.15);
+}
+
+.card h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+  color: var(--orange);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--teal);
+  margin: 14px 0 6px;
+}
+
+/* ===== 入力欄 ===== */
+input[type="text"],
+input[type="number"],
+input:not([type]),
+select {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px; /* iPhoneで勝手に拡大されないため */
+  border: 2px solid #f5d3b0;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+
+/* ===== ボタン ===== */
+button {
+  font-size: 15px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #f3e6d6;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.primary {
+  width: 100%;
+  background: var(--orange);
+  color: #fff;
+  font-weight: bold;
+  padding: 14px;
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+/* ===== ジャンルの丸いタグ ===== */
+#genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  border: 3px solid transparent;
+  font-weight: bold;
+  color: var(--teal);
+}
+
+.pill.selected {
+  border-color: var(--teal);
+  transform: scale(1.06);
+}
+
+/* ジャンルごとの色（ボタンとアイコンで共通） */
+.genre-food      { background: var(--yellow); }
+.genre-drink     { background: var(--sky); }
+.genre-souvenir  { background: var(--pink); }
+.genre-ticket    { background: var(--lilac); }
+.genre-transport { background: var(--mint); }
+.genre-other     { background: #eadfd2; }
+
+/* ===== 誰の分？ ===== */
+#targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#targets label {
+  background: var(--mint);
+  color: var(--teal);
+  font-weight: bold;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+/* ===== リスト共通 ===== */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  padding: 10px 0;
+  border-bottom: 1px dashed #f0d5b8;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+li:last-child {
+  border-bottom: none;
+}
+
+li button {
+  font-size: 13px;
+  padding: 4px 12px;
+  margin-left: 6px;
+  background: #ffe0dc;
+  color: #c0392b;
+}
+
+/* ===== 支出の一覧 ===== */
+.expense {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 22px;
+  line-height: 44px;
+  text-align: center;
+}
+
+.expense-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.expense-title {
+  font-weight: bold;
+}
+
+.expense-sub {
+  font-size: 12px;
+  color: #8a7a70;
+}
+
+.expense-amount {
+  font-weight: bold;
+  color: var(--orange);
+  white-space: nowrap;
+}
+
+/* ===== 精算の結果 ===== */
+#result li {
+  background: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 8px;
+  font-weight: bold;
+  color: var(--teal);
+}
+
+/* ===== パークの予定 ===== */
+input[type="time"] {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  border: 2px solid #f5d3b0;
+  border-radius: 14px;
+  margin-bottom: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+.plan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan-time {
+  flex-shrink: 0;
+  width: 60px;
+  font-weight: bold;
+  font-size: 18px;
+  color: var(--orange);
+}
+
+.plan-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-title {
+  font-weight: bold;
+}
+
+.plan-memo {
+  font-size: 12px;
+  color: #8a7a70;
+}
+
+/* ===== 画面の切り替え ===== */
+.hidden {
+  display: none;
+}
+
+.back-btn {
+  background: transparent;
+  color: var(--teal);
+  font-weight: bold;
+  padding: 8px 4px;
+  margin-bottom: 8px;
+}
+
+/* ===== ホーム：次の予定 ===== */
+.next-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.now-time {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--teal);
+}
+
+.next-diff {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--teal);
+}
+
+.next-diff.soon {
+  color: var(--orange);
+}
+
+.next-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.next-memo {
+  font-size: 13px;
+  color: #8a7a70;
+  margin-top: 2px;
+}
+
+.next-after {
+  font-size: 13px;
+  color: var(--teal);
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #f0d5b8;
+}
+
+.next-empty {
+  font-size: 15px;
+  color: #8a7a70;
+}
+
+/* ===== ホーム：メニューボタン ===== */
+.menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  margin-bottom: 12px;
+  border-radius: 24px;
+  background: var(--card);
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(242, 137, 31, 0.15);
+}
+
+.menu-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  font-size: 26px;
+  line-height: 52px;
+  text-align: center;
+}
+
+.menu-text strong {
+  display: block;
+  font-size: 17px;
+  color: var(--orange);
+}
+
+.menu-text small {
+  font-size: 12px;
+  color: #8a7a70;
+}

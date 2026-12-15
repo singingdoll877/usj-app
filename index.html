@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USJメモ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">🎢</div>
+    <h1>USJメモ</h1>
+    <p>みんなで楽しく、あとで割り勘</p>
+  </div>
+
+  <!-- ===== ホーム ===== -->
+  <section id="view-home" class="view">
+    <div class="card">
+      <div class="next-head">
+        <h2>次の予定</h2>
+        <span id="nowTime" class="now-time"></span>
+      </div>
+      <div id="nextPlan"></div>
+    </div>
+
+    <button class="menu-btn" data-view="plan">
+      <span class="menu-icon genre-food">📅</span>
+      <span class="menu-text">
+        <strong>スケジュール</strong>
+        <small>ショーやアトラクションの計画</small>
+      </span>
+    </button>
+
+    <button class="menu-btn" data-view="money">
+      <span class="menu-icon genre-transport">💰</span>
+      <span class="menu-text">
+        <strong>割り勘メモ</strong>
+        <small>支出を記録して、あとで精算</small>
+      </span>
+    </button>
+  </section>
+
+  <!-- ===== スケジュール ===== -->
+  <section id="view-plan" class="view hidden">
+    <button class="back-btn" data-view="home">← ホームへ</button>
+
+    <div class="card">
+      <h2>パークの予定</h2>
+      <input id="planTime" type="time">
+      <input id="planTitle" placeholder="予定（例：ミニオン・ライド）">
+      <input id="planMemo" placeholder="メモ（例：整理券を取る）">
+
+      <p class="label">種類</p>
+      <select id="planKind">
+        <option value="ride">🎢 アトラクション</option>
+        <option value="show">🎭 ショー</option>
+        <option value="meal">🍴 ごはん</option>
+        <option value="other">✨ その他</option>
+      </select>
+
+      <button id="addPlanBtn" class="primary">予定を追加</button>
+      <ul id="planList"></ul>
+    </div>
+  </section>
+
+  <!-- ===== 割り勘 ===== -->
+  <section id="view-money" class="view hidden">
+    <button class="back-btn" data-view="home">← ホームへ</button>
+
+    <div class="card">
+      <h2>メンバー</h2>
+      <input id="memberName" placeholder="名前（例：たろう）">
+      <button id="addMemberBtn" class="primary">メンバー追加</button>
+      <ul id="memberList"></ul>
+    </div>
+
+    <div class="card">
+      <h2>支出を記録</h2>
+      <input id="title" placeholder="何に使った？（例：ポテト）">
+      <input id="amount" type="number" placeholder="金額">
+
+      <p class="label">ジャンル</p>
+      <div id="genres"></div>
+
+      <p class="label">払った人</p>
+      <select id="payer"></select>
+
+      <p class="label">誰の分？（複数選べる）</p>
+      <div id="targets"></div>
+
+      <button id="addBtn" class="primary">追加</button>
+    </div>
+
+    <div class="card">
+      <h2>支出の一覧</h2>
+      <ul id="list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>精算</h2>
+      <button id="calcBtn" class="primary">精算する</button>
+      <ul id="result"></ul>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
