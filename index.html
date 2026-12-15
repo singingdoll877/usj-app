@@ -17,6 +17,7 @@
 
   <!-- ===== はじめに（グループを作る・参加する） ===== -->
   <section id="view-start" class="view hidden">
+    <button id="startBackBtn" class="back-btn hidden" data-view="settings">← 設定へ戻る</button>
     <div class="card">
       <h2>新しいグループを作る</h2>
       <p class="lead">旅行やお出かけごとに、グループを作ります。</p>
@@ -113,12 +114,12 @@
     </div>
   </section>
 
-  <!-- ===== 設定 ===== -->
+   <!-- ===== 設定 ===== -->
   <section id="view-settings" class="view hidden">
     <button class="back-btn" data-view="home">← ホームへ</button>
 
     <div class="card">
-      <h2>設定</h2>
+      <h2>このグループの設定</h2>
 
       <p class="label">アプリの名前（旅の名前など）</p>
       <input id="settingTitle" placeholder="例：沖縄旅行 / USJメモ">
@@ -131,15 +132,21 @@
     </div>
 
     <div class="card">
-      <h2>招待コード</h2>
+      <h2>グループ</h2>
+      <ul id="groupList"></ul>
+      <button id="addGroupBtn" class="soft-btn">＋ グループを追加（作る・参加する）</button>
+    </div>
+
+    <div class="card">
+      <h2>いまのグループの招待コード</h2>
       <div id="groupCodeText" class="code-text"></div>
       <button id="copyLinkBtn" class="primary">招待リンクをコピー</button>
       <button id="copyCodeBtn" class="soft-btn">コードだけコピー</button>
       <p class="hint">リンクをLINEなどで友達に送ると、開くだけで同じグループに入れます。コードを知っている人は誰でも見られるので、身内だけに送ってください。</p>
-      <button id="leaveGroupBtn" class="danger-btn">このグループから出る</button>
+      <button id="leaveGroupBtn" class="danger-btn">このグループを一覧から外す</button>
     </div>
   </section>
-
+  
   <!-- ===== 予定を追加するシート ===== -->
   <div id="planSheet" class="sheet hidden">
     <div class="sheet-body">

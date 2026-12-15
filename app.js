@@ -18,7 +18,43 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 // ===== グループ =====
-let groupCode = localStorage.getItem("groupCode"); // まだ参加していなければ null
+// この端末に登録してあるグループの一覧（コードと名前）
+function loadGroups() {
+  try {
+    return JSON.parse(localStorage.getItem("groups") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+let groups = loadGroups(); // [{ code, title }]
+
+function saveGroups() {
+  localStorage.setItem("groups", JSON.stringify(groups));
+}
+
+// 一覧に登録する（すでにあれば、名前だけ更新する）
+function registerGroup(code, title) {
+  const found = groups.find(function (g) { return g.code === code; });
+  if (found) {
+    if (title) found.title = title;
+  } else {
+    groups.push({ code: code, title: title || "グループ" });
+  }
+  saveGroups();
+}
+
+// いま開いているグループ
+let groupCode = localStorage.getItem("groupCode");
+
+// 前のバージョンで使っていたグループを、一覧に引き継ぐ
+if (groupCode && !groups.some(function (g) { return g.code === groupCode; })) {
+  registerGroup(groupCode, "グループ");
+}
+// 開いているグループがなければ、一覧の先頭を開く
+if (!groupCode && groups.length > 0) {
+  groupCode = groups[0].code;
+}
+
 let groupRef = null;
 let membersCol = null;
 let expensesCol = null;
@@ -587,7 +623,11 @@ function showView(name) {
   });
   if (name === "home") renderHome();
   if (name === "settings") renderSettings();
-  if (name === "settings") renderGroupInfo();
+  if (name === "settings") {
+    renderGroupInfo();
+    renderGroupList();
+  }
+  if (name === "start") renderStart();
   window.scrollTo(0, 0);
 }
 
@@ -667,13 +707,16 @@ function renderHome() {
   }
 }
 
-// ===== グループ画面（作る・参加する・出る） =====
+// ===== グループ画面（作る・参加する・切り替える・外す） =====
 const gearBtn = document.getElementById("gearBtn");
+const startBackBtn = document.getElementById("startBackBtn");
 const newGroupTitleInput = document.getElementById("newGroupTitle");
 const newGroupModeSelect = document.getElementById("newGroupMode");
 const createGroupBtn = document.getElementById("createGroupBtn");
 const joinCodeInput = document.getElementById("joinCode");
 const joinGroupBtn = document.getElementById("joinGroupBtn");
+const groupListEl = document.getElementById("groupList");
+const addGroupBtn = document.getElementById("addGroupBtn");
 const groupCodeText = document.getElementById("groupCodeText");
 const copyLinkBtn = document.getElementById("copyLinkBtn");
 const copyCodeBtn = document.getElementById("copyCodeBtn");
@@ -688,11 +731,43 @@ function renderStart() {
     option.textContent = MODES[key].icon + " " + MODES[key].label;
     newGroupModeSelect.appendChild(option);
   }
+  // すでにグループがあるときだけ、「戻る」ボタンを出す
+  startBackBtn.classList.toggle("hidden", groups.length === 0);
 }
 
 // 設定画面に、いまのコードを出す
 function renderGroupInfo() {
   groupCodeText.textContent = groupCode || "";
+}
+
+// 設定画面に、登録してあるグループの一覧を出す
+function renderGroupList() {
+  groupListEl.innerHTML = "";
+  for (const g of groups) {
+    const li = document.createElement("li");
+    li.className = "group-item" + (g.code === groupCode ? " current" : "");
+
+    const body = document.createElement("div");
+    body.className = "group-body";
+    addText(body, "group-name", g.title);
+    addText(body, "group-code-sub", g.code);
+    li.appendChild(body);
+
+    if (g.code === groupCode) {
+      const badge = document.createElement("span");
+      badge.className = "group-badge";
+      badge.textContent = "使用中";
+      li.appendChild(badge);
+    } else {
+      const btn = document.createElement("button");
+      btn.textContent = "切り替え";
+      btn.addEventListener("click", function () {
+        enterGroup(g.code);
+      });
+      li.appendChild(btn);
+    }
+    groupListEl.appendChild(li);
+  }
 }
 
 // グループに入っていないときは、⚙️を隠す
@@ -722,22 +797,30 @@ copyCodeBtn.addEventListener("click", function () {
   copyText(groupCode);
 });
 
+// 「グループを追加」ボタン
+addGroupBtn.addEventListener("click", function () {
+  showView("start");
+});
+
 // 同期を止める
 function stopSync() {
   unsubscribers.forEach(function (stop) { stop(); });
   unsubscribers = [];
 }
 
-// グループに入る（コードを覚えて、同期を始める）
+// グループに入る（切り替える）
 function enterGroup(code) {
   stopSync();
   localStorage.setItem("groupCode", code);
   setGroup(code);
+  registerGroup(code); // 一覧になければ追加する
 
+  // 前のグループのデータを消して、名前は一覧に覚えてあるものを仮に使う
+  const known = groups.find(function (g) { return g.code === code; });
   members = [];
   expenses = [];
   plans = [];
-  settings.title = "USJメモ";
+  settings.title = known ? known.title : "おでかけメモ";
   settings.mode = "themepark";
 
   updateGear();
@@ -768,6 +851,7 @@ createGroupBtn.addEventListener("click", async function () {
       createdAt: Date.now(),
     });
     newGroupTitleInput.value = "";
+    registerGroup(code, title);
     enterGroup(code);
   } catch (e) {
     onError(e);
@@ -785,6 +869,7 @@ async function joinGroup(rawCode) {
       alert("そのコードのグループが見つかりません。コードを確かめてください。");
       return false;
     }
+    registerGroup(code, snap.data().title);
     enterGroup(code);
     return true;
   } catch (e) {
@@ -798,25 +883,32 @@ joinGroupBtn.addEventListener("click", async function () {
   if (ok) joinCodeInput.value = "";
 });
 
-// グループから出る
+// このグループを、この端末の一覧から外す
 leaveGroupBtn.addEventListener("click", function () {
   const message =
-    "このグループから出ますか？\n" +
-    "データは消えません。コード（" + groupCode + "）を控えておけば、また入れます。";
+    "この端末の一覧から「" + settings.title + "」を外しますか？\n" +
+    "データは消えません。コード（" + groupCode + "）を控えておけば、また参加できます。";
   if (!confirm(message)) return;
 
+  groups = groups.filter(function (g) { return g.code !== groupCode; });
+  saveGroups();
   stopSync();
-  localStorage.removeItem("groupCode");
-  groupCode = null;
   members = [];
   expenses = [];
   plans = [];
 
-  updateGear();
-  renderMembers();
-  renderExpenses();
-  renderPlans();
-  showView("start");
+  if (groups.length > 0) {
+    // ほかのグループが残っていれば、先頭に切り替える
+    enterGroup(groups[0].code);
+  } else {
+    localStorage.removeItem("groupCode");
+    groupCode = null;
+    updateGear();
+    renderMembers();
+    renderExpenses();
+    renderPlans();
+    showView("start");
+  }
 });
 
 // ===== Firebaseとの同期 =====
@@ -829,10 +921,12 @@ function startSync() {
       const d = snap.data();
       settings.title = d.title || settings.title;
       settings.mode = d.mode || settings.mode;
+      registerGroup(groupCode, settings.title); // 一覧の名前も最新にする
     }
     renderHeader();
     renderGenres();
     renderPlanKinds();
+    renderGroupList();
   }, onError));
 
   unsubscribers.push(onSnapshot(membersCol, function (snap) {
@@ -870,12 +964,12 @@ async function boot() {
 
   if (invite !== "") {
     history.replaceState(null, "", location.pathname); // URLからコードを消す
-    if (invite !== groupCode) {
-      const ok =
-        !groupCode ||
-        confirm("招待されたグループに切り替えますか？\n（いまのグループのデータは消えません）");
-      if (ok && (await joinGroup(invite))) return;
+    if (invite === groupCode) {
+      showView("home");
+      startSync();
+      return;
     }
+    if (await joinGroup(invite)) return; // 一覧に追加して、そのグループに切り替わる
   }
 
   if (groupCode) {
